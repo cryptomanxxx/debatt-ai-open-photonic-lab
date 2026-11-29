@@ -73,13 +73,13 @@
       "items": [
         {
           "id": "OPA-W-001",
-          "label": "OPA-W-001 · Materials and architecture evidence (initial review) — Primary-source comparison, requirements and reference baselines; reuse component registry, MZI/CIR and OPA-M results. — Trace every parameter to a source or label it unknown/assumed; select a candidate on matched requirements, not density alone.",
-          "pr": null
+          "label": "OPA-W-001 — Initial primary-source review and comparison contract documented; broader material qualification remains open.",
+          "pr": 312
         },
         {
           "id": "OPA-W-002A",
-          "label": "OPA-W-002A · Multilevel cell (conditional numerical implementation) — Ideal and calibrated candidate transfer models; target 16 distinguishable states, with binary reference. — Report state distributions, read error, drift, write energy, retention and uncertainty; require a preregistered error target before claiming usable four-bit storage.",
-          "pr": null
+          "label": "OPA-W-002A — Conditional numerical experiment archived; 275/1800 four-bit panels passed the point screen, 1525 failed. No material fit, measured retention or usable four-bit device claim.",
+          "pr": 314
         },
         {
           "id": "OPA-W-003",
@@ -124,8 +124,8 @@
       "items": [
         {
           "id": "OPA-M-001",
-          "label": "OPA-M-001 · AI Inference and Memory Bottleneck Modeling · Active, analytical results — Separate checkpoint inventory, active parameters, transferred bytes, KV-cache capacity and traffic, accelerator ingress, decode latency and energy for dense and MoE cases. Start with matched-payload comparison, a bandwidth sweep by bottleneck and energy break-even. Establish a trace/calibration protocol. — Reuse Chip 12's OPA-MEM-001. Publish equations, settings, tests, JSON/CSV and CI provenance. Require no transfer speedup under a dominant unchanged stage, equivalent service at matched payload, visible blocking and separate static/dynamic energy. Advance to hardware requirements after matched electronic measurements constrain the most influential inputs.",
-          "pr": null
+          "label": "OPA-M-001 — Initial analytical model and results archived; measured electronic calibration and hardware requirements remain open.",
+          "pr": 257
         },
         {
           "id": "OPA-M-002",
@@ -170,13 +170,13 @@
       "items": [
         {
           "id": "OPA-G-001",
-          "label": "OPA-G-001 (CI verified; archive included) — Exact forward-ray/AABB slab reference, independent geometric cases and a reduced-precision comparator proxy. Cover parallel axes, inside origins, negative direction, tangency, behind-origin boxes, degeneracy and near-boundary errors. Publish seeded workloads, false negatives/positives separately, precision sweeps and CI provenance. No physical speed claim.",
-          "pr": null
+          "label": "OPA-G-001 — Archived numerical reference; 30/30 checks passed. No physical speed claim.",
+          "pr": 262
         },
         {
           "id": "OPA-G-002",
-          "label": "OPA-G-002 (CI verified; archive included) — Reproduce the paper's side-function algorithm from its supplementary derivation; compare against G-001 including coordinate conventions and 3D edge cases. Separate ideal math from optical encoding.",
-          "pr": null
+          "label": "OPA-G-002 — Archived corrected supplementary-equation audit; 8/8 checks passed. Author-confirmed erratum and optical encoding not established.",
+          "pr": 266
         },
         {
           "id": "OPA-G-003",

@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "title": "OPA",
+      "source": "PHOTONIC_RESEARCH_ROADMAP.md",
+      "items": [
+        {
+          "id": "OPA-NL-001",
+          "label": "Priority 1 — OPA-NL-001 — Can a physically motivated nonlinear optical transfer function support a second optical MVM? Compare an ideal activation, electronic baseline and optical candidate on identical inputs. — 11:44–14:04; 36:16–36:38",
+          "pr": null
+        },
+        {
+          "id": "OPA-SYS-001",
+          "label": "Priority 2 — OPA-SYS-001 — Under what assumptions does a hybrid chain reduce end-to-end energy or latency? Produce a transparent parameterized energy/latency model and break-even sweeps. — 34:28–38:15",
+          "pr": null
+        },
+        {
+          "id": "OPA-PRECISION-001",
+          "label": "Priority 3 — OPA-PRECISION-001 — How do noise, drift, quantization and loss affect multilayer task accuracy? Extend MOD-007/MZI-002 rather than recreating them. — 37:16–37:45",
+          "pr": null
+        },
+        {
+          "id": "OPA-GAIN-001",
+          "label": "Priority 4 — OPA-GAIN-001 — When does optical amplification help a cascaded waveguide path, and what does it cost in noise and electrical energy? — 06:02–06:15; 27:50–28:08; 36:46–37:07",
+          "pr": null
+        },
+        {
+          "id": "OPA-MAT-001",
+          "label": "Priority 5 — OPA-MAT-001 — Compare Si, SiN and TFLN on matched functional requirements, using process-specific parameters and existing EO/layout work. — 10:57–11:44; 18:59–19:14",
+          "pr": null
+        },
+        {
+          "id": "OPA-DELAY-001",
+          "label": "Priority 6 — OPA-DELAY-001 (provisional) — Can delay lines or recirculating loops preserve a pulse for a useful short interval? — 24:21–24:51; 27:35–27:50",
+          "pr": null
+        },
+        {
+          "id": "OPA-LOGIC-001",
+          "label": "Priority 7 — OPA-LOGIC-001 — Can optical logic be cascaded with sufficient regeneration, fan-out and timing margin? — 21:46–25:53",
+          "pr": null
+        },
+        {
+          "id": "OPA-HARDWARE-1",
+          "label": "Passive test chip (loss, couplers, MZIs, rings) — Measured spectra compared with pre-fabrication models",
+          "pr": null
+        },
+        {
+          "id": "OPA-HARDWARE-2",
+          "label": "Programmable MZI mesh on one platform — Measured matrix accuracy, drift and calibration",
+          "pr": null
+        },
+        {
+          "id": "OPA-HARDWARE-3",
+          "label": "Two optical layers cascaded without O/E/O — Measured link budget, noise and regeneration needs",
+          "pr": null
+        },
+        {
+          "id": "OPA-HARDWARE-4",
+          "label": "Optical activation with a real material or device — Measured transfer curve, power, speed and cascadability",
+          "pr": null
+        },
+        {
+          "id": "OPA-HARDWARE-5",
+          "label": "All-optical multilayer demonstrator — Matched-accuracy, matched-boundary energy comparison against the hybrid baseline and electronics",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "title": "OPA-W",
+      "source": "research/OPA-W-ROADMAP.md",
+      "items": [
+        {
+          "id": "OPA-W-001",
+          "label": "OPA-W-001 · Materials and architecture evidence (initial review) — Primary-source comparison, requirements and reference baselines; reuse component registry, MZI/CIR and OPA-M results. — Trace every parameter to a source or label it unknown/assumed; select a candidate on matched requirements, not density alone.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-002A",
+          "label": "OPA-W-002A · Multilevel cell (conditional numerical implementation) — Ideal and calibrated candidate transfer models; target 16 distinguishable states, with binary reference. — Report state distributions, read error, drift, write energy, retention and uncertainty; require a preregistered error target before claiming usable four-bit storage.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-003",
+          "label": "OPA-W-003 · Addressable array — Model a 16 × 16 array with selection, routing, write isolation and full physical footprint. — Quantify addressing failures, thermal/optical crosstalk, yield and peripheral overhead; compare against isolated-cell results.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-004",
+          "label": "OPA-W-004 · Parallel optical readout — Evaluate spatial, wavelength and time multiplexing with independent addressing. — Report sustained useful bandwidth, access latency, error rate, read energy and bottlenecks including detector/ADC capacity.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-005",
+          "label": "OPA-W-005 · Photonic in-memory MVM — Compare stored-weight optical multiplication and summation against NumPy/PyTorch and existing OPA MZI/CIR models, including signed encoding. — Paired seeds and inputs; report numerical error, effective precision, matched task quality, wall-plug energy and latency; no assumed advantage.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-006",
+          "label": "OPA-W-006 · 3D and modular architecture — Compare planar tiles, free-space modules and stacked layers with explicit layer selection, optical access, packaging and heat removal. — Demonstrate modeled independent access with realistic loss and crosstalk; do not extrapolate archival density into read bandwidth.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-007",
+          "label": "OPA-W-007 · Million-weight scaling — Resource and error scaling model; representative small AI workload and tiled MVM validation. — Separate simulated scale from extrapolated scale; account for routing, calibration, programming and utilization; compare electronic analog and digital baselines.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-008",
+          "label": "OPA-W-008 · Billion-weight feasibility — Dense and MoE scenarios at 7B, 70B and 405B; active versus total weights, KV cache, activations and inter-module traffic. — Bound area, module count, capacity, yield, latency, quality, energy/token and cost; identify infeasible regions and unresolved dependencies. No billion-weight hardware claim.",
+          "pr": null
+        },
+        {
+          "id": "OPA-W-009",
+          "label": "OPA-W-009 · Physical validation — Accessible process and small test coupon/array plan; open data, measurement protocol and cost/access assessment. — Confirm process compatibility, fabrication and lab access before design commitment; measure transmission states, retention, endurance, disturb, precision and MVM error before any hardware claim.",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "title": "OPA-M",
+      "source": "research/OPA-M-ROADMAP.md",
+      "items": [
+        {
+          "id": "OPA-M-001",
+          "label": "OPA-M-001 · AI Inference and Memory Bottleneck Modeling · Active, analytical results — Separate checkpoint inventory, active parameters, transferred bytes, KV-cache capacity and traffic, accelerator ingress, decode latency and energy for dense and MoE cases. Start with matched-payload comparison, a bandwidth sweep by bottleneck and energy break-even. Establish a trace/calibration protocol. — Reuse Chip 12's OPA-MEM-001. Publish equations, settings, tests, JSON/CSV and CI provenance. Require no transfer speedup under a dominant unchanged stage, equivalent service at matched payload, visible blocking and separate static/dynamic energy. Advance to hardware requirements after matched electronic measurements constrain the most influential inputs.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-002",
+          "label": "OPA-M-002 · Parallel Memory Bank Architecture · Planned — Compare DDR/DDR5, LPDDR, GDDR and HBM, including workstation DIMMs and FPGA-attached memory. Distinguish internal DRAM banks from independently driven channels/controllers. Evaluate interleaving, address mapping, row locality, read/write turnarounds, burst size, queueing, capacity and power. — Use M-001 traffic and fixed controller/accelerator caps. Derive peak bytes/s from data rate × interface width, then distinguish sustained payload with pin-revision Ramulator and measured traces where accessible. Compare 1/2/4 physical channels and publish vendor part, board, availability and cost bounds. Proceed only with a memory source that can feed the candidate link.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-003",
+          "label": "OPA-M-003 · Single-Channel Optical Memory Link · Planned — Model a 1550 nm starting link with external carrier, modulator/driver, channel loss/dispersion, detector, TIA and clock/data recovery. Sweep line rate, optical modulation amplitude, extinction, receiver noise, jitter, electrical power and temperature. Report eye/Q and a BER estimate with its noise assumptions. — Use the payload/energy budgets from M-001 and a candidate endpoint from M-002. Define target payload, reach, loss margin, pre/post-FEC BER and power before screening. Compare matched electrical reach and rate. Separate compact model, circuit simulation and BERT measurement levels. Carry forward a process- and device-specific model with a documented error/power margin.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-004",
+          "label": "OPA-M-004 · WDM Photonic Memory Interconnect · Planned — Sweep 8, 16, 32, 64 and 128 wavelengths against one channel, using separate lasers and a microcomb as alternative sources. Track per-line power/tilt, spacing/FSR, MUX/DEMUX loss/isolation, dispersion, filter drift, accumulated crosstalk, thermal tuning, package/fiber count and worst channel BER. — Extend M-003 using Chip 10 and reuse qualified circuit methods. Screen useful payload and electrical J/bit at actual offered traffic across process and temperature corners. Escalate channel count only if the previous configuration passes the worst-line margin and endpoint throughput; 128 is a stress case.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-005",
+          "label": "OPA-M-005 · Photonic Physical Layout · Planned — Produce a GDSFactory/KLayout passive coupon then one-channel layout, with straight/cutback references, coupler and modulator/receiver sites, labeled test ports, electrical keepouts and a package plan. Evaluate SiEPIC EBeam SOI, lnoi400 TFLN and other accessible PDKs against the frozen interface. — Require M-003 requirements and the LIB/FAB process/access gates. Pin PDK and model versions; confirm license, real fabrication access, process layer map and routing/assembly rules. Require netlist cross-check, foundry-specific DRC and review, optical/RF port coordinates and a test structure plan. Integrate WDM only if M-004 screening justifies it.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-006",
+          "label": "OPA-M-006 · Electronic and Photonic Integration · Planned — Use memory-controller/FPGA loopback before an accelerator. Compare DMA bursts, serialization, buffering, pipelining, flow control, clock recovery, FEC/CRC, retries, backpressure and command/return traffic. Evaluate endpoint electrical/optical conversion and potential GPU/OPA attachment, including coherency or explicit software-managed transfers. — Use M-002 queue/rate envelopes and M-003 link requirements, with M-005 interfaces for packaging. Show ordered, bit-exact payload with saturation/backpressure and fault injection. Publish p50/p95 latency, sustained useful GB/s, control overhead and full endpoint power at matched traffic and BER.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-007",
+          "label": "OPA-M-007 · AI Inference Software Integration · Planned — Instrument selective weight loading, prefetch, parallel transfers, cache policy, batching, quantization and token-level expert routing in the engines below. Begin with an emulated link and deterministic trace replay. Then run a small accessible model on the validated interface. — Use M-001 phase/traffic definitions and M-006 interface. Pin models, commits, licenses, context/decode lengths and prompts. Measure prefill/TTFT separately from decode, p50/p95 inter-token latency and throughput, bytes per tier and wall-plug J/token. Require matching output quality, and bit-exact transport where supported. Publish reproduction steps and negative results.",
+          "pr": null
+        },
+        {
+          "id": "OPA-M-008",
+          "label": "OPA-M-008 · Physical Prototype and Experimental Validation · Planned — Measure an electrical link, then a passive photonic/one-lane bench link, then memory-to-FPGA traffic. Consider a WDM demonstrator after single-lane evidence. Plan cleanroom/MPW access, PCB/package, instrumentation, people, funding and public data release. — Requires process access and M-003/005/006 gates before any tape-out. Use M-004 only for multi-lane work and M-007 for AI claims. Calibrate optical/electrical reference planes; publish raw traces, device IDs, uncertainty, test conditions, instrument settings and matched baseline. Treat a functioning link and an end-to-end inference benefit as separate milestones.",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "title": "OPA-G",
+      "source": "research/OPA-G-ROADMAP.md",
+      "items": [
+        {
+          "id": "OPA-G-001",
+          "label": "OPA-G-001 (CI verified; archive included) — Exact forward-ray/AABB slab reference, independent geometric cases and a reduced-precision comparator proxy. Cover parallel axes, inside origins, negative direction, tangency, behind-origin boxes, degeneracy and near-boundary errors. Publish seeded workloads, false negatives/positives separately, precision sweeps and CI provenance. No physical speed claim.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-002",
+          "label": "OPA-G-002 (CI verified; archive included) — Reproduce the paper's side-function algorithm from its supplementary derivation; compare against G-001 including coordinate conventions and 3D edge cases. Separate ideal math from optical encoding.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-003",
+          "label": "OPA-G-003 — Model four MZMs and coherent readout; sweep bias, nonlinearity, loss, phase drift, noise and comparator threshold. Require calibrated uncertainty and report missed intersections separately.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-004",
+          "label": "OPA-G-004 (A/B/B2/C1/C2/C3 executed and archived) — Matched electronic CPU and GPU ray-box/BVH benchmarks with identical scene, rays and quality. Account for DMA, BVH memory, DAC, drivers, laser wall-plug, detector, TIA, comparator and idle power. Report throughput, p50/p95 latency and joules per delivered correct test; no assumed benefit.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-005",
+          "label": "OPA-G-005 (feasibility review proposed) — Candidate process-specific test coupon with reference structures and RF/optical interfaces. Reuse lnoi400 models and OPA-LAYOUT-005 where applicable; check registry, access, model validity and foundry DRC before tape-out.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-006",
+          "label": "OPA-G-006 — Bench measurement with calibrated electrical/optical planes, raw traces, uncertainty, drift, error counts and matched reference.",
+          "pr": null
+        },
+        {
+          "id": "OPA-G-007",
+          "label": "OPA-G-007 — Hybrid GPU/FPGA integration and BVH traversal with conservative fallback for ambiguous tests. Measure scene-level image errors, frame timing and whole-system energy before OPVR integration.",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "title": "OPVR",
+      "source": "research/OPVR-ROADMAP.md",
+      "items": [
+        {
+          "id": "OPVR-001",
+          "label": "OPVR-001 — Open system specification and electronic baseline; define target resolution, 72/90/120 Hz profiles, tracking and motion-to-photon measurements, thermal and battery budgets.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-002",
+          "label": "OPVR-002 — Chip 16 teaching demo and OPA-G-001 numerical baseline; independent reference tests.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-003",
+          "label": "OPVR-003 — OPA-G optical model and end-to-end accounting with matched graphics quality.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-004",
+          "label": "OPVR-004 — Process-qualified external test chip and bench verification; requires access and funding.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-005",
+          "label": "OPVR-005 — GPU/FPGA integration; measure data movement and frame-time tails.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-006",
+          "label": "OPVR-006 — Tethered headset with external accelerator; compare identical scene and render settings, dropped frames and motion-to-photon latency.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-007",
+          "label": "OPVR-007 — Miniaturization feasibility: package, laser containment, electrical safety, heat, mass, battery, EMC, optical safety and reliability. No wearable laser prototype before independent safety review.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-008",
+          "label": "OPVR-008 — Standalone hybrid prototype only after whole-system energy, thermal, safety and latency gates.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-009",
+          "label": "OPVR-009 — Open game distribution prototype; documented APIs, optional agent integration, security review and device compatibility matrix. Can proceed independently of optical hardware.",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "title": "PFA — Photonic-First Architecture",
+      "source": "research/OPVR-ROADMAP.md",
+      "items": [
+        {
+          "id": "OPVR-PFA-001",
+          "label": "OPVR-PFA-001 — Reproducible A/B/C numerical baseline on fixed neural denoising/upscaling workload; publish assumptions and sensitivity analysis.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-002",
+          "label": "OPVR-PFA-002 — PCM tensor-core model and bench plan; compare MZI and microring/WDM options, GST and low-loss PCM candidates such as Sb2Se3/Sb2S3; quantify precision, retention, read disturb, programming energy, endurance and thermal crosstalk.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-003",
+          "label": "OPVR-PFA-003 — Cascaded optical activation study; quantify transfer curve, optical power, noise, fan-out and gain requirements against digital reference.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-004",
+          "label": "OPVR-PFA-004 — Dynamic optical state and routing study; compare delay-line/slow-light buffers and electronic memory; quantify delay-bandwidth product, losses, capacity, random access and refresh. Do not equate optical delay with RAM.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-005",
+          "label": "OPVR-PFA-005 — Integrate simulated optical rendering pipeline; compare image quality and temporal stability, include conversion boundaries and all power terms; progress to bench only with a credible budget.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-006",
+          "label": "OPVR-PFA-006 — Separate sensor and display interface bench studies; demonstrate encoding fidelity, visible-output mapping and calibration; no human exposure to experimental lasers before independent safety review.",
+          "pr": null
+        },
+        {
+          "id": "OPVR-PFA-007",
+          "label": "OPVR-PFA-007 — Standalone feasibility assessment; package, mass, thermal limits, battery, safety, manufacturability and open interfaces. Physical prototype conditional on all applicable prior gates, funding and fabrication access.",
+          "pr": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+name: Research Plan CI
+
+on:
+  pull_request:
+    paths:
+      - "research-plan.json"
+      - "**/*.md"
+      - "tools/validate_research_plan.py"
+      - "tools/test_validate_research_plan.py"
+      - ".github/workflows/research-plan.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate manifest and source paths
+        run: python3 tools/validate_research_plan.py
+      - name: Validator regression tests
+        run: python3 -m unittest discover -s tools -p test_validate_research_plan.py

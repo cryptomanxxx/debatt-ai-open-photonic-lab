@@ -75,3 +75,7 @@ Independent researchers can develop models, open benchmarks and reproducible lay
 [W-002G](OPA-W-002G.md) registers state-resolved diagnostic replay of W-002E with source identity and aggregate agreement gates. W-002F is permanently archived. No new held-out validation or W-003 release.
 
 [W-002H](OPA-W-002H.md) registers tail-aware calibration with fresh development and held-out seeds, prioritizing the worst-state point screen. W-002G diagnostic replay is permanently archived. No empirical qualification or W-003 release.
+
+## Integrated architecture companion
+
+See [OPA + OPA-W integrated architecture](OPA-W-INTEGRATED-ARCHITECTURE.md) and its [interactive teaching explorer](../web/opa-w-architecture/index.html). These preserve the long-term design concept without changing experiment gates or evidence status.

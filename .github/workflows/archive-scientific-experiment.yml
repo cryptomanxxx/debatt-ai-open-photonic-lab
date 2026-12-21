@@ -1,7 +1,6 @@
 name: Archive scientific experiment
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -39,9 +38,7 @@ permissions:
 jobs:
   archive:
     if: >-
-      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       !startsWith(github.event.pull_request.head.ref, 'archive/scientific/')) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_public_archive)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -54,7 +51,7 @@ jobs:
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
-      ARCHIVE_PR: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.number || inputs.merged_pr }}
+      ARCHIVE_PR: ${{ inputs.merged_pr }}
       ARCHIVE_EXPERIMENT: ${{ inputs.experiment }}
       SOURCE_RUN: ${{ inputs.source_run }}
       SOURCE_ARTIFACT: ${{ inputs.source_artifact }}
@@ -68,13 +65,13 @@ jobs:
           persist-credentials: false
       - name: Discover approved public experiment artifact
         id: discover
-        if: env.ARCHIVE_PR != ''
+        if: github.event_name == 'push' || env.ARCHIVE_PR != ''
         run: python3 tools/archive_discovery.py
       - name: Verify source and stage exact original files
-        if: env.ARCHIVE_PR == '' || steps.discover.outputs.found == 'true'
+        if: (github.event_name == 'workflow_dispatch' && inputs.merged_pr == '') || steps.discover.outputs.found == 'true'
         run: python3 tools/archive_experiment.py
       - name: Publish review branch and create PR
-        if: env.ARCHIVE_PR == '' || steps.discover.outputs.found == 'true'
+        if: (github.event_name == 'workflow_dispatch' && inputs.merged_pr == '') || steps.discover.outputs.found == 'true'
         run: |
           set -euo pipefail
           branch="archive/scientific/$ARCHIVE_EXPERIMENT-$SOURCE_RUN-$SOURCE_ARTIFACT"

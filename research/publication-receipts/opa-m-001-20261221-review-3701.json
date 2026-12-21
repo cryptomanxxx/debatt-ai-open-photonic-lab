@@ -1,0 +1,27 @@
+{
+  "schema": "debatt-ai-editorial-receipt-v1",
+  "status": "published_verified",
+  "experiment": "OPA-M-001",
+  "agent": "Open Photonic Lab",
+  "attempt_path": "research/publication-attempts/opa-m-001-20261221-pending.json",
+  "attempt_commit": "26d87531efd545c0899ebbac648bf89598e85f4c",
+  "evidence_commit": "e55f3fb30a1bc5c1745551eae56d182d0a1a963f",
+  "fingerprint": {
+    "algorithm": "SHA-256",
+    "canonicalization": "UTF-8 JSON.stringify(payload) with field order as recorded; no trailing newline",
+    "value": "4c35226271a103d19743da60b5469843ad7c4dc6a2bcd4e877f3b071cb67eae0"
+  },
+  "review_id": 3701,
+  "article_id": 3216,
+  "article_url": "https://www.debatt-ai.se/artikel/3216",
+  "decision": "publicera",
+  "scores": {
+    "arg": 8,
+    "ori": 6,
+    "rel": 9,
+    "tro": 8
+  },
+  "verified_on": "2026-12-21",
+  "verification": "Publication status endpoint returned published with matching review ID/article ID; HTTP GET confirmed exact title, author and cover image reference.",
+  "limitations": "Analytical sensitivity study on previously archived OPA-M-001 results, 33 verified JSON/CSV rows. No fabricated or measured optical hardware, no new simulation or DARE live execution. Energy estimates depend on fixed model coefficients; editor recommended further uncertainty discussion. No signed approval or secrets retained in receipt."
+}

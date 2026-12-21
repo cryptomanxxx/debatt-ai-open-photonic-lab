@@ -9,7 +9,7 @@ import re
 import subprocess
 
 from archive_experiment import (api, require, validate_metadata, verify_c3a_squash,
-                                C3A_RECOVERY_PR, C3A_RECOVERY_REPO)
+                                C3A_RECOVERY_PR, C3A_RECOVERY_REPO, integrated_pr_commit)
 
 POLICY = Path("tools/archive-public-profiles.json")
 
@@ -63,18 +63,11 @@ def archive_relevant(entry, registry, paths, base_registry=None):
 def historical_base_registry(repo, pr, paths):
     if "simulations/experiments.json" not in paths:
         return None
-    # The integrated merge commit's first parent is the historical target,
-    # not the moving current PR base branch. Require standard two-parent merge
-    # with the exact source head; ambiguous history requires explicit manual mode.
-    merge = pr.get("merge_commit_sha") or ""
-    require(re.fullmatch(r"[0-9a-f]{40}", merge), "Missing integrated merge SHA")
-    commit = api(repo, f"commits/{merge}")
-    parents = [p["sha"] for p in commit["parents"]]
+    # For squash the exact tested tree/base is verified before any archival.
     if repo == C3A_RECOVERY_REPO and pr.get("number") == C3A_RECOVERY_PR:
         base = verify_c3a_squash(repo, pr)
     else:
-        require(commit["sha"] == merge and len(parents) == 2 and
-                parents[1] == pr["head"]["sha"], "Cannot bind historical registry base")
+        _, parents = integrated_pr_commit(repo, pr, pr["head"]["sha"])
         base = parents[0]
     return json.loads(subprocess.check_output([
         "gh", "api", f"repos/{repo}/contents/simulations/experiments.json?ref={base}",
@@ -129,16 +122,69 @@ def candidates(repo, pr, runs, registry, profiles, artifacts_for, paths=None, ba
     return result
 
 
+def resolve_push_pr(repo, event, event_sha):
+    """Only a single integrated same-repo PR at the new main tip qualifies."""
+    if (event.get("ref") != "refs/heads/main" or event.get("forced") is not False
+            or event.get("created") is not False or event.get("deleted") is not False):
+        return None
+    before, after = event.get("before", ""), event.get("after", "")
+    require(re.fullmatch(r"[0-9a-f]{40}", before) and before != "0"*40
+            and re.fullmatch(r"[0-9a-f]{40}", after) and after == event_sha,
+            "Invalid push commit identity")
+    commit = api(repo, f"commits/{after}")
+    require(commit["sha"] == after, "Push commit identity mismatch")
+    parents = [p["sha"] for p in commit["parents"]]
+    if len(parents) not in (1, 2) or parents[0] != before:
+        print("Not a single main integration; use manual recovery if needed")
+        return None
+    raw = subprocess.check_output(["gh", "api", "--paginate", "--slurp",
+                                   f"repos/{repo}/commits/{after}/pulls?per_page=100"])
+    numbers = {p["number"] for page in json.loads(raw) for p in page}
+    matches = []
+    for number in sorted(numbers):
+        require(type(number) is int and number > 0, "Invalid associated PR number")
+        pr = api(repo, f"pulls/{number}")
+        require(pr["number"] == number, "PR identity mismatch")
+        if (pr.get("merged") is True and pr.get("state") == "closed"
+                and pr.get("merge_commit_sha") == after
+                and pr["base"]["ref"] == "main"
+                and (pr["base"].get("repo") or {}).get("full_name") == repo
+                and (pr["head"].get("repo") or {}).get("full_name") == repo
+                and not pr["head"]["ref"].startswith("archive/scientific/")):
+            matches.append(pr)
+    require(len(matches) <= 1, "Ambiguous main integration")
+    if not matches:
+        return None
+    pr = matches[0]
+    _, verified_parents = integrated_pr_commit(repo, pr, pr["head"]["sha"])
+    require(verified_parents == parents, "Integration parent mismatch")
+    subprocess.run(["git", "merge-base", "--is-ancestor", after, "HEAD"], check=True)
+    return pr
+
+
+def set_found(found):
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print("found=" + ("true" if found else "false"), file=out)
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
-    number = os.environ["ARCHIVE_PR"]
-    require(re.fullmatch(r"[1-9][0-9]*", number), "Invalid merged PR number")
-    pr = api(repo, f"pulls/{number}")
-    require(pr["number"] == int(number), "PR identity mismatch")
+    if os.environ.get("GITHUB_EVENT_NAME") == "push":
+        pr = resolve_push_pr(repo, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()),
+                             os.environ["GITHUB_SHA"])
+        if pr is None:
+            print("No eligible merged PR at the pushed main tip")
+            set_found(False)
+            return
+        number = str(pr["number"])
+    else:
+        number = os.environ["ARCHIVE_PR"]
+        require(re.fullmatch(r"[1-9][0-9]*", number), "Invalid merged PR number")
+        pr = api(repo, f"pulls/{number}")
+        require(pr["number"] == int(number), "PR identity mismatch")
     # Only trusted main code runs. No checkout of the source PR or artifact code.
     head = pr["head"]["sha"]
     require(re.fullmatch(r"[0-9a-f]{40}",head), "Invalid head")
-    runs = pages(repo, f"actions/workflows/experiments.yml/runs?event=pull_request&head_sha={head}&per_page=100", "workflow_runs")
     registry = json.loads(Path("simulations/experiments.json").read_text())
     profiles = json.loads(POLICY.read_text())
     # Validate same-repository merged PR before inspecting its change metadata.
@@ -148,6 +194,14 @@ def main():
             and pr["head"]["repo"]["full_name"] == repo, "Not an integrated same-repository PR")
     paths = changed_paths(repo, pr)
     base_registry = historical_base_registry(repo, pr, paths)
+    if not any(archive_relevant(entry, registry, paths, base_registry)
+               for entry in registry["experiments"] if entry["id"] in profiles):
+        if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+            raise ValueError("No scientific input changes for explicitly selected merged PR")
+        print("No new scientific inputs; skip archive discovery")
+        set_found(False)
+        return
+    runs = pages(repo, f"actions/workflows/experiments.yml/runs?event=pull_request&head_sha={head}&per_page=100", "workflow_runs")
     found = candidates(repo, pr, runs, registry, profiles,
         lambda run: pages(repo, f"actions/runs/{run}/artifacts?per_page=100","artifacts"),
         paths, base_registry)
@@ -168,10 +222,10 @@ def main():
     if not found and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         raise ValueError("No matching public artifact for explicitly selected merged PR; inspect discovery diagnostics")
     require(len(pending) <= 1, "Multiple eligible artifacts; use explicit manual archival")
-    with open(os.environ["GITHUB_OUTPUT"],"a") as out:
-        print("found=" + ("true" if pending else "false"),file=out)
+    set_found(bool(pending))
     if pending:
         with open(os.environ["GITHUB_ENV"],"a") as out:
+            print(f"ARCHIVE_PR={number}", file=out)
             for k,v in pending[0].items():
                 name = {"experiment":"ARCHIVE_EXPERIMENT","files":"ARCHIVE_FILES"}.get(k,k.upper())
                 print(f"{name}={v}",file=out)

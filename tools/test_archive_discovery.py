@@ -1,9 +1,13 @@
 import copy
 import json
+import os
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 import unittest
 
-from archive_discovery import candidates, archive_relevant, changed_paths, historical_base_registry
+from archive_discovery import candidates, archive_relevant, changed_paths, historical_base_registry, resolve_push_pr, main
+from archive_experiment import verify_discovery_integration
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -120,13 +124,125 @@ class DiscoveryTests(unittest.TestCase):
         paths={"simulations/experiments.json"}
         pr={**self.pr,"merge_commit_sha":"b"*40}
         commit={"sha":"b"*40,"parents":[{"sha":"c"*40},{"sha":self.head}]}
-        with patch("archive_discovery.api",return_value=commit), patch(
+        with patch("archive_experiment.api",return_value=commit), patch(
                 "archive_discovery.subprocess.check_output",return_value=json.dumps(self.registry)) as call:
             self.assertEqual(historical_base_registry(self.repo,pr,paths),self.registry)
             self.assertIn("ref="+"c"*40," ".join(call.call_args.args[0]))
-        with patch("archive_discovery.api",return_value={**commit,"parents":[{"sha":"c"*40}]}):
+        with patch("archive_experiment.api",return_value={**commit,"parents":[{"sha":"c"*40}]}), patch(
+                "archive_discovery.subprocess.check_output",return_value=json.dumps(self.registry)):
+            self.assertEqual(historical_base_registry(self.repo,pr,paths),self.registry)
+        with patch("archive_experiment.api",return_value={**commit,"parents":[{"sha":"c"*40},{"sha":"d"*40}]}):
             with self.assertRaises(ValueError):
                 historical_base_registry(self.repo,pr,paths)
+
+    def push_fixture(self):
+        before, after = "c"*40, "b"*40
+        event = {"ref":"refs/heads/main", "before":before, "after":after,
+                 "forced":False, "created":False, "deleted":False}
+        pr = copy.deepcopy(self.pr)
+        pr["head"]["ref"] = "research/new"
+        pr["merge_commit_sha"] = after
+        commit = {"sha":after,"parents":[{"sha":before},{"sha":self.head}],
+                  "commit":{"tree":{"sha":"d"*40}}}
+        return event, pr, commit
+
+    def resolve(self, event, pr, commit, associations=None):
+        def api(repo, endpoint):
+            return commit if endpoint.startswith("commits/") else pr
+        with patch("archive_discovery.api",side_effect=api), patch(
+                "archive_experiment.api",side_effect=api), patch(
+                "archive_discovery.subprocess.check_output",return_value=json.dumps(
+                    [[{"number":pr["number"]}]] if associations is None else associations)), patch(
+                "archive_discovery.subprocess.run") as ancestry:
+            result = resolve_push_pr(self.repo,event,event["after"])
+            if result:
+                ancestry.assert_called_once_with(["git","merge-base","--is-ancestor",event["after"],"HEAD"],check=True)
+            return result
+
+    def test_push_resolves_exact_merge_or_squash(self):
+        event,pr,commit = self.push_fixture()
+        self.assertEqual(self.resolve(event,pr,commit),pr)
+        commit["parents"] = commit["parents"][:1]
+        self.assertEqual(self.resolve(event,pr,commit),pr)
+
+    def test_push_skips_non_integrations(self):
+        event,pr,commit = self.push_fixture()
+        self.assertIsNone(self.resolve(event,pr,commit,[]))
+        for change in ({"forced":True},{"created":True},{"deleted":True},
+                       {"ref":"refs/heads/other"},{"before":"e"*40}):
+            self.assertIsNone(self.resolve({**event,**change},pr,commit))
+        for change in ({"merged":False},{"state":"open"},{"merge_commit_sha":"e"*40},
+                       {"head":{**pr["head"],"ref":"archive/scientific/example"}},
+                       {"head":{**pr["head"],"repo":{"full_name":"fork/repo"}}}):
+            self.assertIsNone(self.resolve(event,{**pr,**change},commit))
+
+    def test_push_rejects_mismatched_sha_and_parent(self):
+        event,pr,commit = self.push_fixture()
+        with self.assertRaises(ValueError):
+            resolve_push_pr(self.repo,event,"e"*40)
+        commit["parents"][1]["sha"] = "e"*40
+        with self.assertRaises(ValueError):
+            self.resolve(event,pr,commit)
+
+    def test_ambiguous_push_rejected(self):
+        event,pr,commit = self.push_fixture()
+        with patch("archive_discovery.api",side_effect=[commit,pr,{**pr,"number":279}]), patch(
+                "archive_discovery.subprocess.check_output",return_value='[[{"number":278},{"number":279}]]'):
+            with self.assertRaises(ValueError):
+                resolve_push_pr(self.repo,event,event["after"])
+
+    def test_push_without_pr_or_scientific_changes_has_no_archive_inputs(self):
+        event,pr,_ = self.push_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            event_path = root / "event.json"
+            event_path.write_text(json.dumps(event))
+            output, envfile = root / "output", root / "env"
+            env = {"GITHUB_REPOSITORY":self.repo,"GITHUB_EVENT_NAME":"push",
+                   "GITHUB_EVENT_PATH":str(event_path),"GITHUB_SHA":event["after"],
+                   "GITHUB_OUTPUT":str(output),"GITHUB_ENV":str(envfile),"ARCHIVE_PR":""}
+            with patch.dict(os.environ,env,clear=True), patch(
+                    "archive_discovery.resolve_push_pr",return_value=None), patch(
+                    "archive_discovery.pages") as runs:
+                main()
+                runs.assert_not_called()
+            self.assertEqual(output.read_text(),"found=false\n")
+            self.assertFalse(envfile.exists())
+            output.unlink()
+            real_read = Path.read_text
+            def mock_read(path, *args, **kwargs):
+                if str(path) == "simulations/experiments.json":
+                    return json.dumps(self.registry)
+                if str(path) == "tools/archive-public-profiles.json":
+                    return json.dumps(self.profiles)
+                return real_read(path,*args,**kwargs)
+            with patch.dict(os.environ,env,clear=True), patch(
+                    "archive_discovery.resolve_push_pr",return_value=pr), patch(
+                    "archive_discovery.Path.read_text",autospec=True,side_effect=mock_read), patch(
+                    "archive_discovery.changed_paths",return_value={"research/OPA-G-004.md"}), patch(
+                    "archive_discovery.pages") as runs:
+                main()
+                runs.assert_not_called()
+            self.assertEqual(output.read_text(),"found=false\n")
+            self.assertFalse(envfile.exists())
+
+    def test_squash_requires_exact_tested_tree_and_base(self):
+        event,pr,commit = self.push_fixture()
+        commit["parents"] = commit["parents"][:1]
+        tested = {"parents":[{"sha":event["before"]},{"sha":self.head}],
+                  "commit":{"tree":{"sha":"d"*40}}}
+        with patch("archive_experiment.api",side_effect=[pr,commit]), patch(
+                "archive_experiment.subprocess.run"):
+            self.assertEqual(verify_discovery_integration(self.repo,str(pr["number"]),self.head,tested),
+                             {"method":"squash","pr":pr["number"],"integrated_commit_sha":event["after"],
+                              "executed_tree_equals_integrated_tree":True})
+        for altered in ({**tested,"parents":[{"sha":"e"*40},{"sha":self.head}]},
+                        {**tested,"commit":{"tree":{"sha":"e"*40}}}):
+            with patch("archive_experiment.api",side_effect=[pr,commit]), patch(
+                    "archive_experiment.subprocess.run"):
+                with self.assertRaises(ValueError):
+                    verify_discovery_integration(self.repo,str(pr["number"]),self.head,altered)
+
 
 
 if __name__ == "__main__":

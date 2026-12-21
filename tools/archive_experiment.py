@@ -82,6 +82,46 @@ def verify_c3a_squash(repo, pr):
     return C3A_RECOVERY_BASE
 
 
+def integrated_pr_commit(repo, pr, head):
+    """Validate the merged PR identity and its immutable main commit."""
+    require(re.fullmatch(r"[0-9a-f]{40}", head)
+            and pr.get("merged") is True and pr.get("state") == "closed"
+            and pr["base"]["ref"] == "main"
+            and pr["base"]["repo"]["full_name"] == repo
+            and pr["head"]["repo"]["full_name"] == repo
+            and pr["head"]["sha"] == head, "Invalid integrated PR identity")
+    merge = pr.get("merge_commit_sha") or ""
+    require(re.fullmatch(r"[0-9a-f]{40}", merge), "Missing integrated merge SHA")
+    integrated = api(repo, f"commits/{merge}")
+    parents = [p["sha"] for p in integrated["parents"]]
+    require(integrated["sha"] == merge and
+            (len(parents) == 1 or (len(parents) == 2 and parents[1] == head)),
+            "Cannot bind integrated PR commit")
+    require(all(re.fullmatch(r"[0-9a-f]{40}", p) for p in parents),
+            "Invalid integrated parent SHA")
+    return integrated, parents
+
+
+def verify_discovery_integration(repo, pr_number, head, tested):
+    """For squash, require exact tested tree AND historical base identity."""
+    pr = api(repo, f"pulls/{pr_number}")
+    require(pr["number"] == int(pr_number), "PR identity mismatch")
+    integrated, parents = integrated_pr_commit(repo, pr, head)
+    subprocess.run(["git", "merge-base", "--is-ancestor", integrated["sha"], "HEAD"],
+                   check=True)
+    if len(parents) == 2:
+        subprocess.run(["git", "merge-base", "--is-ancestor", head, "HEAD"], check=True)
+        return None
+    tree = tested["commit"]["tree"]["sha"]
+    require([p["sha"] for p in tested["parents"]] == [parents[0], head]
+            and re.fullmatch(r"[0-9a-f]{40}", tree)
+            and integrated["commit"]["tree"]["sha"] == tree,
+            "Squash does not match exact tested checkout tree and base")
+    return {"method": "squash", "pr": int(pr_number),
+            "integrated_commit_sha": integrated["sha"],
+            "executed_tree_equals_integrated_tree": True}
+
+
 def is_c3a_recovery(repo, experiment, run_id, artifact_id, head, archive_pr):
     return (repo == C3A_RECOVERY_REPO and experiment == "opa-g-004c3a"
             and (run_id, artifact_id) == C3A_RECOVERY_SOURCE
@@ -245,9 +285,10 @@ def main():
     # Require source commit integrated in current main before publication.
     recovery = is_c3a_recovery(repo, experiment, run_id, artifact_id, head,
                               os.environ.get("ARCHIVE_PR"))
+    expected_pr = os.environ.get("ARCHIVE_PR") or None
     if recovery:
         verify_c3a_squash(repo, api(repo, f"pulls/{C3A_RECOVERY_PR}"))
-    else:
+    elif expected_pr is None:
         subprocess.run(["git", "merge-base", "--is-ancestor", head, "HEAD"], check=True)
     run = api(repo, f"actions/runs/{run_id}")
     artifact = api(repo, f"actions/artifacts/{artifact_id}")
@@ -263,7 +304,6 @@ def main():
             "No unique successful experiment job")
     job_id = matched[0]["id"]
     log = download_job_log(repo, job_id)
-    expected_pr = os.environ.get("ARCHIVE_PR") or None
     if expected_pr is not None:
         require(run["event"] == "pull_request" and re.fullmatch(r"[1-9][0-9]*", expected_pr),
                 "Invalid discovery PR context")
@@ -278,6 +318,9 @@ def main():
         parents = [p["sha"] for p in commit["parents"]]
         require(len(parents) == 2 and parents[1] == head,
                 "Executed merge does not have expected PR head parent")
+    integration = None
+    if expected_pr is not None and not recovery:
+        integration = verify_discovery_integration(repo, expected_pr, head, commit)
     # Read the registry from the actual executed tree rather than the PR head.
     source_registry = json.loads(subprocess.check_output([
         "gh", "api", f"repos/{repo}/contents/simulations/experiments.json?ref={executed}",
@@ -304,11 +347,13 @@ def main():
         "verification": "GitHub metadata, historical checkout log and executed commit/tree, ZIP SHA-256 and CRC; exact extracted bytes; no rerun",
     })
     if recovery:
+        integration = {"method": "squash", "pr": C3A_RECOVERY_PR,
+                       "integrated_commit_sha": C3A_RECOVERY_MERGE,
+                       "executed_tree_equals_integrated_tree": True}
+    if integration:
         manifest = root / "archive-provenance.json"
         report = json.loads(manifest.read_text())
-        report["integration"] = {"method": "squash", "pr": C3A_RECOVERY_PR,
-                                 "integrated_commit_sha": C3A_RECOVERY_MERGE,
-                                 "executed_tree_equals_integrated_tree": True}
+        report["integration"] = integration
         manifest.write_text(json.dumps(report, indent=2) + "\n")
     subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "--", str(root)], check=True)
     verify_staged(root)

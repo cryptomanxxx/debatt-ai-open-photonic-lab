@@ -1,0 +1,15 @@
+"""Check archived OPA-M-001 JSON/CSV consistency and render a selected scenario comparison."""
+import argparse,csv,hashlib,json,math
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+p=argparse.ArgumentParser();p.add_argument('archive',type=Path);p.add_argument('output',type=Path);a=p.parse_args();r=json.loads((a.archive/'result.json').read_text());rows=list(csv.DictReader((a.archive/'results.csv').open()));assert hashlib.sha256((a.archive/'result.json').read_bytes()).hexdigest()=='d1a70d53277d5e7885c78795ee17edf257020d4f2f82be5547e3a9e50e9daf61'
+assert hashlib.sha256((a.archive/'results.csv').read_bytes()).hexdigest()=='49e982a424edb9ad38cf2cc5e0af3edc01ae2986dceea5f5eb6412da35e69372';assert len(rows)==33 and len(r['scenarios'])==11
+for y in r['scenarios']:
+ for k in ('electronic','matchedWdm','widerWdm'):
+  x=next(z for z in rows if z['scenario']==y['id'] and z['architecture']==k);m=y[k]['metrics']
+  if m is None: assert not x['tokens_s'];continue
+  assert math.isclose(float(x['tokens_s']),m['tokenRate'],rel_tol=1e-12);assert math.isclose(float(x['energy_J_answer']),m['totalJ'],rel_tol=1e-12);assert math.isclose(m['tokenRate']*m['tokenSeconds'],1,rel_tol=1e-12);assert math.isclose(float(x['energy_J_token']),m['totalJ']/y['settings']['tokens'],rel_tol=1e-12)
+print('All 33 rows checked: archive hashes, blocked cases, reciprocal token time and energy per token')
+ids=['dense-link-limited','dense-ingress-limited','dense-controller-limited','dense-vram-resident','dense-long-context','moe-tiered','moe-with-overfetch'];names=['Länkbegränsad','Ingressbegränsad','Minneskontroller','Allt i VRAM','Lång kontext','MoE','MoE + överhämtning'];sc={x['id']:x for x in r['scenarios']};v=[sc[k]['widerWdm']['metrics']['tokenRate']/sc[k]['electronic']['metrics']['tokenRate'] for k in ids];fig,ax=plt.subplots(figsize=(16,9),dpi=100);fig.patch.set_facecolor('#101926');ax.set_facecolor('#101926');bars=ax.barh(names,v,color=['#e7b65b' if z>1.1 else '#7e9aae' for z in v],height=.62);ax.invert_yaxis();ax.set_xlim(0,6.35);ax.axvline(1,color='#f4f6fb',ls='--',lw=1.5);ax.bar_label(bars,labels=[f'{z:.2f}×'.replace('.',',') for z in v],padding=8,color='#f4f7fb',fontsize=17,fontweight='bold');ax.set_xlabel('Modellerad tokenhastighet relativt PCIe (1×)',color='#cdd9e7',fontsize=17,labelpad=10);ax.tick_params(colors='#ccd8e5',labelsize=15,length=0);ax.grid(axis='x',color='#384453',alpha=.5);ax.set_axisbelow(True);[sp.set_visible(False) for sp in ax.spines.values()];fig.text(.1,.91,'OPA-M-001  /  OPEN PHOTONIC LAB',color='#e7b65b',fontsize=17,fontweight='bold');fig.text(.1,.82,'En snabbare optisk länk hjälper inte alltid',color='#f4f7fb',fontsize=32,fontweight='bold');fig.text(.1,.755,'WDM 85 GB/s mot PCIe 13,39 GB/s · utvalda modellscenarier',color='#ccd8e5',fontsize=17);fig.text(.1,.055,'Analytisk känslighetsstudie, inte mätningar. Optiskt effektfel och övriga fall redovisas i artikeln.',color='#a6b5c5',fontsize=14);fig.subplots_adjust(left=.25,right=.9,top=.68,bottom=.16);fig.savefig(a.output,format='webp',dpi=100,facecolor=fig.get_facecolor(),pil_kwargs={'quality':88});plt.close(fig)
